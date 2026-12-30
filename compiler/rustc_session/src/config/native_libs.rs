@@ -195,8 +195,8 @@ fn split_native_lib_value(value: &str) -> NativeLibParts<'_> {
 
     // Split the name part into `NAME[:NEW_NAME]`.
     let (name, new_name) = match name.split_once(':') {
-        Some((name, new_name)) => (name, Some(new_name)),
-        None => (name, None),
+        Some((name, new_name)) if kind != Some("link-arg") => (name, Some(new_name)),
+        _ => (name, None),
     };
 
     NativeLibParts { kind, modifiers, name, new_name }

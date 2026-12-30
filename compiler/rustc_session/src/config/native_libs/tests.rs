@@ -30,6 +30,19 @@ fn split() {
             "kind:mods=foo:bar",
             P { kind: Some("kind"), modifiers: Some("mods"), name: "foo", new_name: Some("bar") },
         ),
+        (
+            r"link-arg=C:\lib\foo.lib",
+            P { kind: Some("link-arg"), modifiers: None, name: r"C:\lib\foo.lib", new_name: None },
+        ),
+        (
+            "link-arg:+verbatim=/WHOLEARCHIVE:foo.lib",
+            P {
+                kind: Some("link-arg"),
+                modifiers: Some("+verbatim"),
+                name: "/WHOLEARCHIVE:foo.lib",
+                new_name: None,
+            },
+        ),
         ("::==::", P { kind: Some(""), modifiers: Some(":"), name: "=", new_name: Some(":") }),
         ("==::==", P { kind: Some(""), modifiers: None, name: "=", new_name: Some(":==") }),
     ];
