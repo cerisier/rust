@@ -152,6 +152,14 @@ impl<'tcx> Collector<'tcx> {
                 .libs
                 .extract_if(.., |lib| {
                     if lib.name.as_str() == passed_lib.name {
+                        let is_link_arg = lib.kind == NativeLibKind::LinkArg
+                            || passed_lib.kind == NativeLibKind::LinkArg;
+                        let is_rename =
+                            lib.foreign_module.is_some() && passed_lib.new_name.is_some();
+                        if is_link_arg && !is_rename {
+                            return false;
+                        }
+
                         // FIXME: This whole logic is questionable, whether modifiers are
                         // involved or not, library reordering and kind overriding without
                         // explicit `:rename` in particular.

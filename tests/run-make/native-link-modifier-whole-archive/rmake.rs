@@ -10,7 +10,9 @@
 // Reason: compiling C++ code does not work well when cross-compiling
 // plus, the compiled binary is executed
 
-use run_make_support::{cxx, is_windows_msvc, llvm_ar, run, run_with_args, rustc, static_lib_name};
+use run_make_support::{
+    cxx, is_darwin, is_windows_msvc, llvm_ar, run, run_with_args, rustc, static_lib_name,
+};
 
 fn main() {
     let mut cxx = cxx();
@@ -83,4 +85,18 @@ fn main() {
     run("indirectly_linked").assert_stdout_contains("static-initializer.indirectly_linked.");
     run("indirectly_linked_via_attr")
         .assert_stdout_contains("static-initializer.native_lib_in_src.");
+
+    if is_darwin() {
+        run_make_support::llvm_ar().obj_to_ar().arg("libempty.a").run();
+        rustc()
+            .input("directly_linked.rs")
+            .arg("-Zunstable-options")
+            .arg("-llink-arg=-force_load")
+            .arg("-llink-arg=libc_static_lib_with_constructor.a")
+            .arg("-llink-arg=-force_load")
+            .arg("-llink-arg=libempty.a")
+            .output("force_loaded")
+            .run();
+        run("force_loaded").assert_stdout_contains("static-initializer.directly_linked.");
+    }
 }

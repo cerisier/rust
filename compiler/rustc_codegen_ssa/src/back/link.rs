@@ -3497,18 +3497,18 @@ fn add_native_libs_from_crate(
         }
     };
 
-    let mut last = (None, NativeLibKind::Unspecified, false);
+    let mut last = None;
     for (i, lib) in native_libs.iter().enumerate() {
         if !relevant_lib(sess, lib) {
             continue;
         }
 
         // Skip if this library is the same as the last.
-        last = if (Some(lib.name), lib.kind, lib.verbatim) == last {
+        let current = (lib.name, lib.kind, lib.verbatim);
+        if lib.kind != NativeLibKind::LinkArg && last == Some(current) {
             continue;
-        } else {
-            (Some(lib.name), lib.kind, lib.verbatim)
-        };
+        }
+        last = Some(current);
 
         let name = lib.name.as_str();
         let verbatim = lib.verbatim;

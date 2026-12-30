@@ -17,6 +17,8 @@ fn main() {
         .arg("-lstatic=l1")
         .arg("-llink-arg=a1")
         .arg("-lstatic=l2")
+        .arg("-llink-arg=a1")
+        .arg("-llink-arg=a2")
         .arg("-llink-arg=a2")
         .arg("-ldylib=d1")
         .arg("-llink-arg=a3")
@@ -24,7 +26,7 @@ fn main() {
         .run_unchecked()
         .stdout_utf8();
     let out2 = rustc().input("attribute.rs").print("link-args").run_unchecked().stdout_utf8();
-    let re = regex::Regex::new("l1.*a1.*l2.*a2.*d1.*a3").unwrap();
+    let re = regex::Regex::new("l1.*a1.*l2.*a1.*a2.*a2.*d1.*a3").unwrap();
     assert!(re.is_match(&out));
     assert!(re.is_match(&out2));
 }
