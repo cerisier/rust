@@ -29,4 +29,13 @@ fn main() {
     let re = regex::Regex::new("l1.*a1.*l2.*a1.*a2.*a2.*d1.*a3").unwrap();
     assert!(re.is_match(&out));
     assert!(re.is_match(&out2));
+
+    rustc()
+        .input("attribute.rs")
+        .arg("-Zunstable-options")
+        .arg("-llink-arg:+verbatim=d1")
+        .arg("-ld1:renamed_lib")
+        .print("link-args")
+        .run_unchecked()
+        .assert_stdout_contains_regex(r#""d1".*renamed_lib"#);
 }
