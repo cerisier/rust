@@ -1,6 +1,7 @@
 #![feature(link_arg_attribute)]
 
 #[link(kind = "static", name = "native_dep_1", modifiers = "-bundle")]
+#[link(kind = "link-arg", name = "/WHOLEARCHIVE:C:/native.lib")]
 #[link(kind = "link-arg", name = "some_flag")]
 #[link(kind = "static", name = "native_dep_2", modifiers = "-bundle")]
 extern "C" {

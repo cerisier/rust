@@ -19,6 +19,7 @@ fn main() {
     rustc()
         .input("rust_dep_flag.rs")
         .arg("-lstatic:-bundle=native_dep_1")
+        .arg("-llink-arg=/WHOLEARCHIVE:C:/native.lib")
         .arg("-llink-arg=some_flag")
         .arg("-lstatic:-bundle=native_dep_2")
         .crate_type("lib")
@@ -42,7 +43,9 @@ fn main() {
         .run_unchecked()
         .stdout_utf8();
 
-    let re = regex::Regex::new("native_dep_1.*some_flag.*native_dep_2").unwrap();
+    let re =
+        regex::Regex::new(r"native_dep_1.*/WHOLEARCHIVE:C:/native\.lib.*some_flag.*native_dep_2")
+            .unwrap();
     assert!(re.is_match(&out_flag));
     assert!(re.is_match(&out_attr));
 }
